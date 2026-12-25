@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Arcane Ascent – Rituals & Quests</title>
+  <!-- LINK 1: connects the CSS file (goes in <head>) -->
+  <link rel="stylesheet" href="Achieve.css">
+  <!-- Makes the site installable as an app -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#120F26">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <!-- Shows any JavaScript error or missing file ON SCREEN (a red box), so problems are easy to spot and report -->
+  <script>
+    window.addEventListener("error", function (e) {
+      var t = e.target, msg;
+      if (t && t.tagName === "SCRIPT") msg = "Couldn't load " + (t.getAttribute("src") || "a script") + " (is the file uploaded, with this exact name?)";
+      else msg = (e.filename || "").split("/").pop() + " line " + e.lineno + ": " + e.message;
+      var box = document.getElementById("err-box");
+      if (!box) {
+        box = document.createElement("pre");
+        box.id = "err-box";
+        box.style.cssText = "background:#3b1020;color:#ffb4c0;padding:12px;margin:0;white-space:pre-wrap;font:13px monospace;position:relative;z-index:20";
+        document.body.prepend(box);
+      }
+      box.textContent += msg + "\n";
+    }, true);
+  </script>
+</head>
+<body>
+
+  <!-- INSTALL BANNER: shown on the login screen and inside the app -->
+  <aside class="install" id="install-bar" hidden>
+    <img src="icon-192.png" alt="" width="44" height="44">
+    <div class="install-text"><b>Install The Arcane Ascent</b><span>Open it like an app from your home screen.</span></div>
+    <button id="install-btn">Install</button>
+    <button class="ghost close" id="install-close" aria-label="Dismiss">&times;</button>
+    <p id="install-help" class="install-help" hidden></p>
+  </aside>
+
+  <!-- SIGN UP / LOG IN (shown until someone logs in) -->
+  <section class="auth" id="auth">
+    <h1>The Arcane Ascent</h1>
+    <p class="auth-sub">Enter the Tower</p>
+    <div class="tabs">
+      <button type="button" class="tab active" id="tab-login">Log in</button>
+      <button type="button" class="tab" id="tab-signup">Sign up</button>
+    </div>
+    <form id="auth-form" autocomplete="on">
+      <label for="auth-user">Wizard name</label>
+      <input type="text" id="auth-user" autocomplete="username" maxlength="20" required>
+      <label for="auth-pass">Password</label>
+      <input type="password" id="auth-pass" autocomplete="current-password" required>
+      <div id="confirm-box" hidden>
+        <label for="auth-pass2">Confirm password</label>
+        <input type="password" id="auth-pass2" autocomplete="new-password">
+      </div>
+      <p class="error" id="auth-error" role="alert"></p>
+      <button type="submit" id="auth-submit">Log in</button>
+    </form>
+  </section>
+
+  <main class="app" id="app" hidden>
+    <div class="userbar"><span id="user-name"></span><button class="ghost" id="logout-btn">Log out</button></div>
+
+    <!-- VIEW 1: TODAY -->
+    <section data-view="today">
+      <header class="rank-card">
+        <p id="today-label"></p>
+        <h1 id="rank-name">Goblin</h1>
+        <p id="rank-sub"></p>
+        <div class="bar big"><i id="rank-bar"></i></div>
+      </header>
+
+      <h2>Today's rituals <span id="ritual-count"></span></h2>
+      <div id="habit-list"></div>
+
+      <!-- STEP COUNTER: the auto-counting button is always visible -->
+      <div class="card step-card">
+        <h3>Step counter</h3>
+        <div class="auto-box">
+          <button id="auto-btn">👣 Start auto-counting</button>
+          <p class="auto-status" id="auto-status">Uses your phone's motion sensor. Keep this page open.</p>
+        </div>
+        <details class="manual">
+          <summary>Add steps by hand or change goal</summary>
+          <div class="controls">
+            <label for="step-input">Add steps</label>
+            <div class="row">
+              <input type="number" id="step-input" min="1" placeholder="e.g. 2500">
+              <button id="add-btn">Add</button>
+            </div>
+            <div class="row">
+              <button class="ghost" data-add="500">+500</button>
+              <button class="ghost" data-add="1000">+1,000</button>
+              <button class="ghost" data-add="5000">+5,000</button>
+            </div>
+            <label for="goal-input">Daily steps goal: <b id="goal-label"></b></label>
+            <div class="row">
+              <input type="number" id="goal-input" min="100" placeholder="New goal">
+              <button class="ghost" id="goal-btn">Set goal</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card" id="week"></div>
+      <p class="m center" id="perfect-hint"></p>
+      <button class="gold wide" id="new-ritual-btn">+ New ritual</button>
+    </section>
+
+    <!-- VIEW 2: QUEST LOG -->
+    <section data-view="quests" hidden>
+      <h1 class="title">Quest Log</h1>
+      <p class="m" id="quest-summary"></p>
+      <label for="quest-input" class="m">New milestone</label>
+      <div class="row">
+        <input id="quest-input" maxlength="80" placeholder="e.g. Run a 10 km race">
+        <button class="gold" id="quest-add">Add</button>
+      </div>
+      <label for="quest-date" class="m">Target date (optional)</label>
+      <input type="date" id="quest-date">
+      <h2>In progress</h2>
+      <div id="quest-open"></div>
+      <h2>Completed</h2>
+      <div id="quest-done"></div>
+    </section>
+
+    <!-- VIEW 3: FEATS -->
+    <section data-view="feats" hidden>
+      <h1 class="title">Spellbook of Feats <span class="m" id="ach-count"></span></h1>
+      <ol class="ladder" id="ladder"></ol>
+      <div class="stats" id="stats"></div>
+      <div class="badges" id="badges"></div>
+      <footer><button class="ghost danger" id="reset-btn">Return to Goblin (reset all)</button></footer>
+    </section>
+
+    <!-- VIEW 4: NEW RITUAL (opened from the Today screen) -->
+    <section data-view="ritual" hidden>
+      <h1 class="title">New ritual</h1>
+      <p class="m">Add a habit to track every day</p>
+      <label for="r-name">Name</label>
+      <input id="r-name" maxlength="40" placeholder="e.g. Drink water">
+      <label>How do you track it?</label>
+      <div class="row pills" id="r-type">
+        <button type="button" class="pill" data-type="tick">Tick-off</button>
+        <button type="button" class="pill on" data-type="count">Count</button>
+      </div>
+      <div class="row">
+        <div class="grow"><label for="r-target">Daily target</label><input type="number" id="r-target" min="1" value="1"></div>
+        <div class="grow"><label for="r-unit">Unit</label><input id="r-unit" maxlength="16" placeholder="glasses"></div>
+      </div>
+      <label>Repeat on</label>
+      <div class="row pills" id="r-days"></div>
+      <label for="r-mana">Mana earned per check-in</label>
+      <input type="number" id="r-mana" min="0" max="100" value="10">
+      <p class="error" id="r-error" role="alert"></p>
+      <button class="gold wide" id="r-save">Save ritual</button>
+      <button class="ghost wide" id="r-cancel">Cancel</button>
+      <h2>Your rituals</h2>
+      <div id="r-list"></div>
+    </section>
+
+    <nav class="nav" id="nav">
+      <button data-nav="today" class="on">Today</button>
+      <button data-nav="quests">Quest Log</button>
+      <button data-nav="feats">Feats</button>
+    </nav>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- LINK 2: JavaScript files. End of <body>, in THIS order. -->
+  <script src="Achieve.js"></script>
+  <script src="StepCounter.js"></script>
+  <script src="NativeSteps.js"></script>
+  <script src="Auth.js"></script>
+  <script src="PWA.js"></script>
+</body>
+</html>
